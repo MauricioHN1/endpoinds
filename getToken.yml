@@ -1,0 +1,20 @@
+info:
+  name: getToken
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: https://sso-jwt-token-service.tysonbeta.com/v1/sso_findep/get_new_token
+  body:
+    type: json
+    data: |-
+      {"appJwt": "CONTRATOS-SIF-PLATAFORMA",
+          "serviceName": "CONTRATOS-SIF-PLATAFORMA"}
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

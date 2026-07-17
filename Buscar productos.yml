@@ -1,0 +1,54 @@
+info:
+  name: Buscar productos
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: https://ca-producto-service.tysonbeta.com/v1/productos/search?empresa=AEF&claveProducto=RFQA
+  params:
+    - name: empresa
+      value: AEF
+      type: query
+    - name: claveProducto
+      value: RFQA
+      type: query
+  auth:
+    type: bearer
+    token: "{{bearerToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const axios = require('axios');
+
+        // 1. Configura los datos para obtener tu token
+        const tokenUrl = 'https://sso-jwt-token-service.tysonbeta.com/v1/sso_findep/get_new_token'; 
+        const payload = {
+            appJwt: 'CONTRATOS-SIF-PLATAFORMA',
+            serviceName: 'CONTRATOS-SIF-PLATAFORMA',
+            // O si usa grant_type, client_id, etc., agrégalos aquí:
+            // grant_type: 'client_credentials'
+        };
+
+        try {
+            // 2. Hace la petición POST para el token automáticamente
+            const response = await axios.post(tokenUrl, payload);
+          
+          console.log("Respuesta completa del token:", response.data);
+            // 3. Extrae el token (ajusta 'access_token' según cómo te lo regrese tu JSON)
+            const token = response.data; 
+            
+            // 4. Guarda el token en una variable de colección interna de Bruno
+            bru.setVar('bearerToken', token);
+            
+        } catch (error) {
+            console.error("Error al obtener el token automatizado:", error);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
